@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pet Adoption</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-6">
+
+  <!-- Header -->
+  <h1 class="text-4xl font-bold text-center mb-6">
+    🐾 Adopt Your Furry Friend
+  </h1>
+
+  <!-- Filters -->
+  <div id="filters" class="flex justify-center gap-3 mb-8 flex-wrap"></div>
+
+  <!-- Pet Grid -->
+  <div id="petGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+
+  <!-- Modal -->
+  <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl p-6 max-w-md w-full">
+
+      <!-- Pet Details -->
+      <div id="petDetails">
+        <h2 id="modalName" class="text-2xl font-bold"></h2>
+        <p id="modalInfo" class="text-gray-500 mb-2"></p>
+
+        <img id="modalImage" class="w-full h-40 object-cover rounded-md my-4" />
+
+        <p id="modalDesc" class="text-gray-700 mb-4"></p>
+
+        <button id="adoptBtn" class="w-full bg-green-600 text-white py-2 rounded-lg mb-2">
+          ❤️ Adopt Me
+        </button>
+
+        <button onclick="closeModal()" class="w-full bg-gray-200 py-2 rounded-lg">
+          Cancel
+        </button>
+      </div>
+
+      <!-- Adoption Form -->
+      <div id="adoptionForm" class="hidden">
+        <h2 class="text-xl font-bold mb-3">Adoption Form</h2>
+
+        <input id="buyerName" type="text" placeholder="Your Name"
+          class="w-full border p-2 mb-2 rounded">
+
+        <input id="buyerEmail" type="email" placeholder="Email"
+          class="w-full border p-2 mb-2 rounded">
+
+        <input id="buyerPhone" type="tel" placeholder="Phone Number"
+          class="w-full border p-2 mb-2 rounded">
+
+        <button onclick="submitForm()" class="w-full bg-green-600 text-white py-2 rounded-lg mb-2">
+          Submit Adoption
+        </button>
+
+        <button onclick="backToDetails()" class="w-full bg-gray-200 py-2 rounded-lg">
+          Back
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ✅ Updated high-quality images
+    const pets = [
+      {
+        id: 1,
+        name: "Luna",
+        type: "Cat",
+        age: "2 years",
+        description: "Playful and affectionate.",
+        image: "https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 2,
+        name: "Max",
+        type: "Dog",
+        age: "3 years",
+        description: "Energetic and loves walks.",
+        image: "https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 3,
+        name: "Bella",
+        type: "Rabbit",
+        age: "1 year",
+        description: "Gentle and curious.",
+        image: "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=600&q=80"
+      }
+    ];
+
+    let currentFilter = "All";
+    const filtersDiv = document.getElementById("filters");
+    const petGrid = document.getElementById("petGrid");
+
+    function renderFilters() {
+      const types = ["All", ...new Set(pets.map(p => p.type))];
+      filtersDiv.innerHTML = "";
+
+      types.forEach(type => {
+        const btn = document.createElement("button");
+        btn.textContent = type;
+        btn.className =
+          "px-4 py-2 rounded-lg " +
+          (currentFilter === type
+            ? "bg-indigo-600 text-white"
+            : "bg-white shadow");
+
+        btn.onclick = () => {
+          currentFilter = type;
+          renderFilters();
+          renderPets();
+        };
+
+        filtersDiv.appendChild(btn);
+      });
+    }
+
+    function renderPets() {
+      petGrid.innerHTML = "";
+
+      const filtered =
+        currentFilter === "All"
+          ? pets
+          : pets.filter(p => p.type === currentFilter);
+
+      filtered.forEach(pet => {
+        const card = document.createElement("div");
+        card.className =
+          "bg-white rounded-xl shadow-md overflow-hidden cursor-pointer hover:scale-105 transition";
+
+        card.innerHTML = `
+          <img src="${pet.image}" class="w-full h-48 object-cover">
+          <div class="p-4 text-center">
+            <h2 class="text-xl font-semibold">${pet.name}</h2>
+            <p class="text-gray-500">${pet.type}</p>
+          </div>
+        `;
+
+        card.onclick = () => openModal(pet);
+        petGrid.appendChild(card);
+      });
+    }
+
+    function openModal(pet) {
+      document.getElementById("modalName").textContent = pet.name;
+      document.getElementById("modalInfo").textContent =
+        pet.type + " • " + pet.age;
+      document.getElementById("modalDesc").textContent = pet.description;
+      document.getElementById("modalImage").src = pet.image;
+
+      document.getElementById("petDetails").classList.remove("hidden");
+      document.getElementById("adoptionForm").classList.add("hidden");
+
+      document.getElementById("modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.add("hidden");
+    }
+
+    // Show form
+    document.getElementById("adoptBtn").onclick = () => {
+      document.getElementById("petDetails").classList.add("hidden");
+      document.getElementById("adoptionForm").classList.remove("hidden");
+    };
+
+    // Submit form
+    function submitForm() {
+      const name = document.getElementById("buyerName").value;
+
+      if (name === "") {
+        alert("Please enter your name!");
+        return;
+      }
+
+      alert("🎉 Adoption Successful! Thank you, " + name + "!");
+      closeModal();
+    }
+
+    // Back button
+    function backToDetails() {
+      document.getElementById("adoptionForm").classList.add("hidden");
+      document.getElementById("petDetails").classList.remove("hidden");
+    }
+
+    renderFilters();
+    renderPets();
+  </script>
+
+</body>
+</html>
